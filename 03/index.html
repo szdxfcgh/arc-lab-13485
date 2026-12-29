@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>弧线实验室 · 篮球抛体运动</title>
+<link rel="icon" href="ball.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="ball.svg" alt="" width="44" height="44"><div><h1>弧线实验室</h1><b>ARC LAB &nbsp; / &nbsp; 01</b></div></div>
+  <nav aria-label="实验模式"><button id="inverse" aria-pressed="true">反求轨迹</button><button id="free" aria-pressed="false">自由试投</button></nav>
+  <button id="help" class="quiet"><span>?</span> 实验说明</button>
+</header>
+<main>
+  <section class="arena panel">
+    <div class="top"><h2><i></i>球场侧视</h2><span id="status" role="status"></span></div>
+    <svg id="court" viewBox="0 0 920 478" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="等比例球场，拖动篮筐可改变目标。也可用右侧输入框操作。">
+      <defs>
+        <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#121e2c"/><stop offset="1" stop-color="#25394a"/></linearGradient>
+        <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#815236"/><stop offset="1" stop-color="#402f2b"/></linearGradient>
+        <radialGradient id="glow"><stop stop-color="#8dcefa" stop-opacity=".16"/><stop offset="1" stop-color="#8dcefa" stop-opacity="0"/></radialGradient>
+        <radialGradient id="leather" cx=".32" cy=".24" r=".78"><stop stop-color="#ffd38d"/><stop offset=".33" stop-color="#ff973e"/><stop offset="1" stop-color="#cc4919"/></radialGradient>
+        <pattern id="seats" width="25" height="16" patternUnits="userSpaceOnUse"><path fill="#273b4b" d="M1 15V7Q1 3 5 3H19Q23 3 23 7V15Z"/><path d="M2 7H22" stroke="#35495c"/></pattern>
+        <pattern id="wood" width="123" height="16" patternUnits="userSpaceOnUse"><path d="M0 0H123M0 8H123M36 0V8M95 8V16" stroke="#ffc083" stroke-opacity=".22" fill="none"/></pattern>
+      </defs>
+      <path fill="url(#wall)" d="M0 0H920V430H0Z"/>
+      <g id="gym"></g>
+      <g id="grid"></g>
+      <g id="player"></g>
+      <g id="paths"></g>
+      <g id="balls" pointer-events="none"></g>
+      <g id="target"></g>
+    </svg>
+    <div class="transport">
+      <button id="play" aria-label="试投">▶ &nbsp;试投</button>
+      <button class="icon" id="step" aria-label="单步 0.05 秒" title="单步 0.05 秒"><svg viewBox="0 0 20 20"><path d="M3 4L13 10L3 16Z" fill="currentColor"/><path d="M16 4V16" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button class="icon" id="reset" aria-label="回到起点" title="回到起点"><svg viewBox="0 0 20 20"><path d="M3 3V8H8 M3 8A7 7 0 1 1 4 14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <input id="time" type="range" min="0" max="1" step="any" value="0" aria-label="播放时间">
+      <output id="clock"></output>
+      <select id="rate" aria-label="播放速率"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option></select>
+    </div>
+  </section>
+  <aside class="panel">
+    <div class="top"><h2>实验参数</h2><button id="clear" class="quiet">恢复默认</button></div>
+    <div id="cases" aria-label="实验预设"></div>
+    <div id="params"></div>
+    <div class="constant"><span>恒定重力</span> <b>10 m/s²</b><span>忽略空气阻力</span></div>
+    <p id="tip"></p>
+  </aside>
+  <section class="results panel">
+    <div class="top"><h2 id="resTitle">轨迹对照</h2><small id="note"></small></div>
+    <div id="rows"></div>
+  </section>
+</main>
+<dialog id="guide">
+  <form method="dialog"><button aria-label="关闭说明">×</button></form>
+  <h2>同一个篮筐，可以投出几条弧线？</h2>
+  <p>试试把篮筐从 9.60 m 拖到 10.00 m，再移到 10.10 m。观察两条弧线怎样合并、消失。数值框可以精调，按回车应用。</p>
+  <p><b>反求轨迹</b>　固定初速，求所有能穿过筐心的前向抛物线。各球同时出手，到筐心后各自停止。虚线为高弧，实线为低弧或唯一解。</p>
+  <p><b>自由试投</b>　角度相对水平向右，向上为正。球一直飞到地面，过筐位置指篮筐所在的竖直线。选择预设可回到反求模式。</p>
+  <p><b>判定</b>　质点精确穿心且正在下降才算入筐。上穿、相切以及偏离筐心均不算。忽略球半径、空气、篮板和篮网碰撞。输入范围含低位练习筐，允许向下投。</p>
+  <p><b>读图</b>　横纵轴单位均为米。空心菱形标出全轨迹顶点，若顶点在演示区间之外则不画。峰高相对出手点，绝对高度从地面起算。时间条可拖动，单步前进 0.05 秒，回转箭头只重置时间。</p>
+  <p class="eq">x = vₓ t　　 y = h + vᵧ t − 5t²</p>
+</dialog>
+<script src="presets.js"></script><script src="physics.js"></script><script src="app.js"></script>
+</body></html>
